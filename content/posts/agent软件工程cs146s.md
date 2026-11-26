@@ -1,7 +1,7 @@
 ---
 title: "agent软件工程cs146s"
 date: 2026-11-26
-draft = false
+draft: false
 categories: ["AI"]
 tags: ["agent"] 
 ---
