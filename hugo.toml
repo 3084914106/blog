@@ -3,6 +3,7 @@ languageCode = "zh-cn"
 title = "鑫垅笔记"
 theme = "PaperMod"
 
+
 [taxonomies]
   category = "categories"
   tag = "tags"
@@ -32,10 +33,16 @@ weight = 20
   #   例如 "images/bg.jpg" 会用到 static/images/bg.jpg
   #   也可以直接写 "images/321.jpg" 立刻看看效果
   [params.homeBackground]
-    enable  = true
+    enable  = false
     image   = "images/bg.jpg"
     overlay = 0.6  # 遮罩浓度 0~1：数值越大背景越淡、文字越好读
     blur    = 0      # 背景模糊（px），例如 4 会有柔焦效果
+
+  # ── 主页进度条 + 关键词雪 ─────────────────────────────────────────────
+  # 两个进度条的内容在 data/progress.toml 里填
+  [params.homeProgress]
+    maxKeywords = 6    # 同屏最多几个关键词，满了最早的那个先散掉
+    snow        = true # 背景雪是否常驻
 
   # ── 主页列表 ──────────────────────────────────────────────────────────
   [params.home]

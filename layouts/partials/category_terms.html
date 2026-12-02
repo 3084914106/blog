@@ -1,0 +1,29 @@
+{{- /* 分类清单，全站共用一份，避免各页面各自拼 URL。
+       字段：name = 原始大小写名称（taxonomy 键会被 Hugo 转小写，不能用它显示）
+             key  = 小写键，用于和 .Data.Term 比较
+             url  = 分类页真实地址（优先取页面自身的 RelPermalink）
+             count = 该分类下的文章数 */ -}}
+{{- $items := slice }}
+{{- $seen := dict }}
+{{- range site.RegularPages }}
+  {{- range .Params.categories }}
+    {{- $name := printf "%v" . }}
+    {{- $key := lower $name }}
+    {{- if not (index $seen $key) }}
+      {{- $seen = merge $seen (dict $key true) }}
+      {{- $url := "" }}
+      {{- with site.GetPage (printf "/categories/%s" $name) }}
+        {{- $url = .RelPermalink }}
+      {{- end }}
+      {{- if not $url }}
+        {{- $url = printf "categories/%s/" $name | relURL }}
+      {{- end }}
+      {{- $count := 0 }}
+      {{- with index site.Taxonomies.categories $key }}
+        {{- $count = len . }}
+      {{- end }}
+      {{- $items = $items | append (dict "name" $name "key" $key "url" $url "count" $count) }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- return (sort $items "name") }}

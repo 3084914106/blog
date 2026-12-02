@@ -1,0 +1,17 @@
+{{- /* 首页顶部的进度条 + 关键词雪。数据来自 data/progress.toml */ -}}
+{{- with hugo.Data.progress.bar }}
+  {{- $cfg := site.Params.homeProgress | default dict }}
+  <div class="pbars" id="pbars"
+       data-max="{{ $cfg.maxKeywords | default 6 }}"
+       data-snow="{{ if eq ($cfg.snow | default true) false }}off{{ else }}on{{ end }}">
+    {{- range $i, $b := . }}
+    <div class="pbar" role="button" tabindex="0" data-index="{{ $i }}" aria-label="{{ $b.label }}，已完成 {{ $b.percent }}%">
+      <span class="pbar-fill" style="width: {{ $b.percent }}%"></span>
+      <span class="pbar-label">{{ $b.label }}</span>
+      <span class="pbar-pct">{{ $b.percent }}%</span>
+    </div>
+    {{- end }}
+  </div>
+  <script type="application/json" id="pbar-data">{{ . | jsonify | safeJS }}</script>
+  <script defer src="{{ "js/home-snow.js" | relURL }}"></script>
+{{- end }}

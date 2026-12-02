@@ -27,6 +27,9 @@
   {{- end -}}
 
   <div class="home-page">
+    {{- /* 顶部的两个进度条 + 关键词雪 */}}
+    {{- partial "progress_bars.html" . }}
+
     {{- if $bg.enable }}
       <div class="home-bg" aria-hidden="true"{{ with $bgStyle }} style="{{ . | safeCSS }}"{{ end }}></div>
     {{- end }}
@@ -78,14 +81,12 @@
 
     {{- /* ---------- 分类 ---------- */ -}}
     {{- if $home.showCategories }}
-      {{- with site.Taxonomies.categories }}
+      {{- with partial "category_terms.html" . }}
       <section class="home-section">
         <h2 class="home-section-title">分类</h2>
         <div class="home-chips">
-          {{- range $term, $pages := . }}
-            <a class="home-chip" href="{{ printf "/categories/%s/" ($term | urlize) | relURL }}">
-              {{- $term -}}<span class="home-chip-count">{{ len $pages }}</span>
-            </a>
+          {{- range . }}
+            <a class="home-chip" href="{{ .url }}">{{ .name }}<span class="home-chip-count">{{ .count }}</span></a>
           {{- end }}
         </div>
       </section>

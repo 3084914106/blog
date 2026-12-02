@@ -1,0 +1,69 @@
+{{- define "main" }}
+
+{{- $pages := union .RegularPages .Sections }}
+{{- if .IsHome }}
+  {{- $pages = where site.RegularPages "Type" "in" site.Params.mainSections }}
+{{- end }}
+{{- $paginator := .Paginate $pages }}
+{{- $term := .Data.Term }}
+
+{{- /* 分类胶囊只在「文章」栏目和分类页出现，标签页不显示 */ -}}
+{{- $showFilters := false }}
+{{- if eq .Kind "section" }}{{ $showFilters = true }}{{ end }}
+{{- if and (eq .Kind "term") (eq (printf "%v" .Data.Singular) "category") }}{{ $showFilters = true }}{{ end }}
+
+<div class="posts-page">
+  <header class="posts-head">
+    <h1>{{ .Title }}</h1>
+    <span class="posts-count">{{ $paginator.TotalNumberOfElements }} 篇</span>
+  </header>
+
+  {{- with .Content }}
+  <div class="post-content md-content">{{ . }}</div>
+  {{- end }}
+
+  {{- /* 分类取自文章 front matter，保留原始大小写（taxonomy 键会被 Hugo 转成小写） */ -}}
+  {{- $cats := partial "category_terms.html" . }}
+
+  {{- if and $showFilters (gt (len $cats) 1) }}
+  <nav class="posts-filters" aria-label="分类">
+    <a href="{{ "posts/" | relURL }}"{{ if not $term }} class="on"{{ end }}>全部</a>
+    {{- range $cats }}
+      {{- $active := eq .key (lower (printf "%v" $term)) }}
+      <a href="{{ .url }}"{{ if $active }} class="on"{{ end }}>{{ .name }}</a>
+    {{- end }}
+  </nav>
+  {{- end }}
+
+  <div class="post-cards">
+    {{- range $paginator.Pages }}
+      {{- $cat := "" }}
+      {{- with .Params.categories }}{{ $cat = printf "%v" (index . 0) }}{{ end }}
+
+      {{- /* 阅读时长：按字符数估算。Hugo 自带的 ReadingTime 按空格分词，对中文严重偏低 */ -}}
+      {{- $chars := countrunes .Plain }}
+      {{- $mins := cond (ge $chars 400) (div $chars 400) 1 }}
+
+    <a class="post-card" href="{{ .RelPermalink }}">
+      <h2 class="post-card-title">{{ .Title }}</h2>
+      <p class="post-card-excerpt">{{ .Summary | plainify | htmlUnescape }}</p>
+      <div class="post-card-meta">
+        {{- with $cat }}<span>{{ . }}</span>{{ end }}
+        <span>{{ $mins }} 分钟</span>
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+      </div>
+    </a>
+    {{- end }}
+  </div>
+
+  {{- if gt $paginator.TotalPages 1 }}
+  <nav class="posts-pager">
+    <span>第 {{ $paginator.PageNumber }} 页 / 共 {{ $paginator.TotalPages }} 页</span>
+    {{- with $paginator.Next }}
+    <a class="next" href="{{ .URL }}">下一页 →</a>
+    {{- end }}
+  </nav>
+  {{- end }}
+</div>
+
+{{- end }}

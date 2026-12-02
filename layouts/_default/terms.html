@@ -1,0 +1,19 @@
+{{- /* 分类 / 标签 汇总页。主题自带的那版是英文标题 + 朴素列表，
+       和现在的卡片风格不搭，这里重写成同一套语言。 */ -}}
+{{- define "main" }}
+<div class="posts-page">
+  <header class="posts-head">
+    <h1>{{ .Title }}</h1>
+    <span class="posts-count">{{ len .Data.Terms }} 个</span>
+  </header>
+
+  <div class="term-grid">
+    {{- range .Data.Terms.Alphabetical }}
+      <a class="term-card" href="{{ .Page.RelPermalink }}">
+        <span class="term-name">{{ .Page.Data.Term }}</span>
+        <span class="term-count">{{ .Count }} 篇</span>
+      </a>
+    {{- end }}
+  </div>
+</div>
+{{- end }}
