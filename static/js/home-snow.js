@@ -36,6 +36,11 @@
   var ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
   var W = 0, H = 0, floorY = 0, dpr = 1;
   var now = 0, last = 0, rafId = 0;
+  // 帧率控制：默认跟着屏幕刷新率画（60Hz → 60fps，120Hz → 120fps）。
+  // 只有连续吃力时才退回 30fps，而且只降不升，避免帧率来回跳导致新的顿挫。
+  var minGap = 0;
+  var costAvg = 0;
+  var drawn = 0;
   var parts = [];     // 关键词
   var flakes = [];    // 背景雪
   var flakeSprite = null;
@@ -365,27 +370,48 @@
     for (var j = 0; j < parts.length; j++) {
       var p = parts[j];
       if (p.alpha < 0.02) continue;
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, Math.min(1, p.alpha));
-      ctx.translate(p.x, p.y);
-      if (p.scale !== 1) ctx.scale(p.scale, p.scale);
-      ctx.drawImage(p.s.canvas, -p.s.w / 2, -p.s.h / 2, p.s.w, p.s.h);
-      ctx.restore();
+      var a = p.alpha > 1 ? 1 : p.alpha;
+      if (p.scale === 1) {
+        // 常态：省掉 save/restore，每帧少两次状态切换
+        ctx.globalAlpha = a;
+        ctx.drawImage(p.s.canvas, p.x - p.s.w / 2, p.y - p.s.h / 2, p.s.w, p.s.h);
+      } else {
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.translate(p.x, p.y);
+        ctx.scale(p.scale, p.scale);
+        ctx.drawImage(p.s.canvas, -p.s.w / 2, -p.s.h / 2, p.s.w, p.s.h);
+        ctx.restore();
+      }
     }
+    ctx.globalAlpha = 1;
   }
 
   function loop(ts) {
-    if (!last) last = ts;
-    // 雪下得很慢，30fps 完全看不出差别，但绘制开销直接减半
-    if (ts - last < 31) {
+    if (!last) {
+      last = ts;
       rafId = requestAnimationFrame(loop);
       return;
     }
-    var dt = Math.min((ts - last) / 1000, 0.05);
+    var gap = ts - last;
+    if (gap < minGap) {
+      rafId = requestAnimationFrame(loop);
+      return;
+    }
+    var dt = Math.min(gap / 1000, 0.05);
     last = ts;
     now = ts;
+
+    var t0 = performance.now();
     step(dt);
     draw();
+    var cost = performance.now() - t0;
+
+    drawn++;
+    costAvg += (cost - costAvg) * (drawn < 12 ? 0.5 : 0.05);
+    // 预热之后才判断，避免首帧建贴图的耗时把正常设备误判成慢设备
+    if (drawn > 40 && minGap < 32 && costAvg > 9) minGap = 1000 / 30 - 1;
+
     if (!SNOW_ON && parts.length === 0) { rafId = 0; return; }
     rafId = requestAnimationFrame(loop);
   }
@@ -470,6 +496,9 @@
       });
     },
     flakes: function () { return flakes.length; },
+    stats: function () {
+      return { minGap: Math.round(minGap), cost: +costAvg.toFixed(2), frames: drawn };
+    },
     clear: function () { parts.length = 0; }
   };
 
