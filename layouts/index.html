@@ -15,6 +15,21 @@
     {{- end -}}
   {{- end -}}
 
+  {{- /* ---------- 背景视频 ---------- */ -}}
+  {{- $video := site.Params.homeVideo | default dict -}}
+  {{- $videoSrc := "" -}}
+  {{- $videoPoster := "" -}}
+  {{- if $video.enable -}}
+    {{- with $video.src -}}
+      {{- $videoSrc = . -}}
+      {{- if not (findRE "^https?://" $videoSrc) -}}{{- $videoSrc = $videoSrc | relURL -}}{{- end -}}
+    {{- end -}}
+    {{- with $video.poster -}}
+      {{- $videoPoster = . -}}
+      {{- if not (findRE "^https?://" $videoPoster) -}}{{- $videoPoster = $videoPoster | relURL -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+
   {{- /* ---------- 头像地址 ---------- */ -}}
   {{- $avatar := "" -}}
   {{- $avatarAlt := site.Title -}}
@@ -25,6 +40,39 @@
     {{- end -}}
     {{- with .imageTitle -}}{{- $avatarAlt = . -}}{{- end -}}
   {{- end -}}
+
+  {{- /* ---------- 背景视频（铺满视口，在内容之下、雪之下） ---------- */ -}}
+  {{- if $video.enable }}
+  {{- /* 手机端的模糊底色：拿海报图铺满，避免那条横带悬在纯黑上 */ -}}
+  <div class="home-video__amb" aria-hidden="true"{{ with $videoPoster }} style="--hv-poster: url('{{ . }}')"{{ end }}></div>
+  <div class="home-video{{ if $video.loop }} home-video--loop{{ end }}"
+       aria-hidden="true"
+       data-mobile="{{ cond (ne $video.mobile false) "1" "0" }}">
+    <video id="homeVideo"
+           class="home-video__el"
+           playsinline muted preload="auto"
+           {{- with $videoPoster }} poster="{{ . }}"{{ end }}
+           {{- if $video.loop }} loop{{ end }}
+           data-volume="{{ $video.volume | default 0.6 }}">
+      <source src="{{ $videoSrc }}" type="video/mp4">
+    </video>
+    <div class="home-video__scrim"></div>
+  </div>
+
+  {{- if ne $video.controls false }}
+  <div class="home-video__ctrl" id="homeVideoCtrl">
+    <button type="button" class="hv-btn hv-play" data-act="play" aria-label="播放或暂停">
+      <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+      <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>
+    </button>
+    <button type="button" class="hv-btn hv-mute" data-act="mute" aria-label="声音开关">
+      <svg class="i-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3.2L12 5.4v13.2L7.2 15H4z"/><path d="M15.4 8.6a4.8 4.8 0 010 6.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M17.8 6.2a8.2 8.2 0 010 11.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity=".55"/></svg>
+      <svg class="i-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3.2L12 5.4v13.2L7.2 15H4z"/><path d="M15.6 9.4l4.4 5.2M20 9.4l-4.4 5.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  {{- end }}
+  <script defer src="{{ "js/home-video.js" | relURL }}"></script>
+  {{- end }}
 
   <div class="home-page">
     {{- /* 顶部的两个进度条 + 关键词雪 */}}

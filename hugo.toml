@@ -38,6 +38,18 @@ weight = 20
     overlay = 0.6  # 遮罩浓度 0~1：数值越大背景越淡、文字越好读
     blur    = 0      # 背景模糊（px），例如 4 会有柔焦效果
 
+  # ── 主页背景视频 ──────────────────────────────────────────────────────
+  # 总开关。enable = false → 视频完全不下载，主页回到纯黑底。
+  # 想换片子：文件丢进 static/videos/，改 src 即可。
+  [params.homeVideo]
+    enable   = true
+    src      = "videos/qiuya.mp4"
+    poster   = "images/video-poster.jpg"
+    loop     = false    # false：播完停在最后一帧；true：循环播放
+    volume   = 0.6      # 点开声音后的音量 0~1
+    controls = true     # 右下角「播放/暂停 + 声音」两个小按钮
+    mobile   = true     # 手机端也播放；false = 手机只显示海报，不下载视频
+
   # ── 主页进度条 + 关键词雪 ─────────────────────────────────────────────
   # 两个进度条的内容在 data/progress.toml 里填
   [params.homeProgress]

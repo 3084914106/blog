@@ -539,3 +539,151 @@
         line-height: 30px;
     }
 }
+
+/* =========================================================================
+   主页背景视频
+   -------------------------------------------------------------------------
+   视频铺满视口、压在内容之下（z-index: -1，和原来的背景图层一个套路）。
+   桌面 cover：裁边填满；手机 contain：不裁，整幅等比缩小可见。
+   ========================================================================= */
+
+.home-video {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: #000;
+    pointer-events: none;
+}
+
+.home-video__el {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    background: #000;
+}
+
+/* 压暗，保证文字可读；上下再重一点，正好落在进度条和列表上 */
+.home-video__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.62) 0%,
+        rgba(0, 0, 0, 0.34) 26%,
+        rgba(0, 0, 0, 0.34) 62%,
+        rgba(0, 0, 0, 0.82) 100%
+    );
+}
+
+/* 手机端的模糊底色：桌面端用不到，直接不显示 */
+.home-video__amb {
+    display: none;
+}
+
+/* 手机：不裁切，等比缩到整幅可见。
+   做成一条整幅的横带，上下边缘淡出；底下再垫一层模糊海报，接到黑色不突兀。 */
+@media (max-width: 767px) {
+    .home-video__amb {
+        display: block;
+        position: fixed;
+        inset: -8%;
+        z-index: -1;
+        background-image: var(--hv-poster, none);
+        background-position: center;
+        background-size: cover;
+        filter: blur(34px) brightness(0.45);
+        pointer-events: none;
+    }
+    .home-video {
+        top: 50%;
+        bottom: auto;
+        height: auto;
+        aspect-ratio: 640 / 303;
+        transform: translateY(-50%);
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
+        mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
+    }
+
+    .home-video__el {
+        position: relative;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .home-video__scrim {
+        background: linear-gradient(
+            180deg,
+            rgba(0, 0, 0, 0.46) 0%,
+            rgba(0, 0, 0, 0.3) 40%,
+            rgba(0, 0, 0, 0.6) 100%
+        );
+    }
+}
+
+/* ---------- 右下角两个小按钮 ---------- */
+.home-video__ctrl {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 45;
+    display: flex;
+    gap: 6px;
+}
+
+.hv-btn {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    color: #e2e9f1;
+    background: rgba(16, 18, 22, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 50%;
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.hv-btn:hover {
+    background: rgba(30, 34, 42, 0.88);
+    border-color: rgba(255, 255, 255, 0.42);
+}
+
+.hv-btn:active {
+    transform: scale(0.94);
+}
+
+.hv-btn svg {
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
+}
+
+/* 图标互斥显示 */
+.hv-btn .i-play,
+.hv-btn .i-muted {
+    display: none;
+}
+
+.home-video__ctrl.is-paused .i-play {
+    display: block;
+}
+
+.home-video__ctrl.is-paused .i-pause {
+    display: none;
+}
+
+.home-video__ctrl.is-muted .i-muted {
+    display: block;
+}
+
+.home-video__ctrl.is-muted .i-sound {
+    display: none;
+}
