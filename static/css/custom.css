@@ -1,46 +1,223 @@
-/* Reduce the height of the home page profile. */
-.profile .profile_inner {
-    align-items: flex-start !important;   /* ← 新增：覆盖主题的居中 */
-    text-align: left !important;           /* ← 新增：文字左对齐 */
-    gap: 0.3rem !important;
+/* =========================================================================
+   鑫垅笔记 · 极简主页
+   -------------------------------------------------------------------------
+   这里只管"主页"的观感：背景层 + 个人简介 + 最近更新 + 分类。
+   背景图在 hugo.toml 的 [params.homeBackground] 里切换，改 CSS 不用动。
+   ========================================================================= */
+
+/* ---------- 1. 背景层 ---------- */
+/* 默认不依赖任何图片：一层极淡的径向渐变，几乎是纯色，符合极简。 */
+.home-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--theme);
+    background-image: var(--home-bg-image,
+        radial-gradient(1100px 560px at 12% -12%,
+            color-mix(in srgb, var(--primary) 7%, transparent), transparent 62%),
+        radial-gradient(820px 460px at 112% 4%,
+            color-mix(in srgb, var(--primary) 5%, transparent), transparent 58%));
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    filter: blur(var(--home-bg-blur, 0px));
+    transform: scale(1.03); /* 模糊时不露白边 */
 }
 
-.profile {
-    padding-top: 1rem !important;
-    padding-bottom: 1rem !important;
+/* 遮罩：用主题底色混一点透明，自动适配浅色/深色模式，压住文字背后的画面 */
+.home-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--theme) var(--home-bg-overlay, 90%), transparent);
 }
 
-.main .profile {
-    min-height: 0 !important;
-}
-
-.profile .profile_inner {
-    gap: 0 !important;
-}
-
-.profile img {
-    height: 80px !important;
-    width: 90px !important;
-}
-
-.profile h1 {
-    font-size: 1rem !important;
-    margin-top: 0rem !important;
-    margin-bottom: 0.3rem !important;
-}
-
-.profile .profile_inner > span {
-    display: block;
-    max-width: 10000px;
+/* ---------- 2. 版心 ---------- */
+.home-page {
+    max-width: var(--main-width); /* 与正文栏同宽，左右边缘和文章页对齐 */
+    min-height: 60vh;
     margin: 0 auto;
+    padding: clamp(1.5rem, 6vh, 3.5rem) 0 4rem;
+}
+
+/* ---------- 3. 个人简介 ---------- */
+.home-hero {
+    text-align: center;
+}
+
+.home-avatar {
+    display: block;
+    width: 112px;
+    height: 112px;
+    margin: 0 auto 1.5rem;
+    object-fit: cover;          /* 长方形原图裁成正方形，不变形 */
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--entry);
+    box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.45);
+}
+
+.home-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+.home-subtitle {
+    max-width: 30rem;
+    margin: 0.7rem auto 0;
+    font-size: 0.875rem;
+    line-height: 1.8;
+    color: var(--secondary);
+}
+
+/* 按钮做成细边框胶囊，不用实心色块 */
+.home-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 1.75rem;
+}
+
+.home-actions a {
+    padding: 0.35rem 0.95rem;
     font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: transparent;
+    transition: color 0.15s ease, border-color 0.15s ease;
 }
 
-.profile .buttons {
-    margin-top: 0.5rem !important;
+.home-actions a:hover {
+    color: var(--primary);
+    border-color: var(--primary);
 }
 
-.profile .button {
-    padding: 0.3rem 0.8rem !important;
-    font-size: 0.8rem !important;
+/* ---------- 4. 分区标题 ---------- */
+.home-section {
+    margin-top: 3.25rem;
+}
+
+.home-section-title {
+    margin: 0 0 0.4rem;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--secondary);
+}
+
+/* ---------- 5. 最近更新：只用细线分隔，不做卡片 ---------- */
+.home-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.home-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.home-list li:last-child {
+    border-bottom: 0;
+}
+
+.home-list a {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.home-list-title {
+    display: block;
+    overflow: hidden;
+    font-size: 0.925rem;
+    font-weight: 400;
+    color: var(--primary);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    transition: opacity 0.15s ease;
+}
+
+.home-list a:hover .home-list-title {
+    opacity: 0.55;
+}
+
+.home-list-date {
+    flex: 0 0 auto;
+    font-size: 0.72rem;
+    color: var(--secondary);
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.home-more {
+    display: inline-block;
+    margin-top: 0.9rem;
+    font-size: 0.78rem;
+    color: var(--secondary);
+}
+
+.home-more:hover {
+    color: var(--primary);
+}
+
+/* ---------- 6. 分类胶囊 ---------- */
+.home-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.home-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.28rem 0.7rem;
+    font-size: 0.78rem;
+    color: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.home-chip:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+.home-chip-count {
+    font-size: 0.68rem;
+    opacity: 0.6;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 7. 小屏 ---------- */
+@media (max-width: 640px) {
+    .home-page {
+        padding-top: 1rem;
+    }
+
+    .home-avatar {
+        width: 88px;
+        height: 88px;
+        margin-bottom: 1.2rem;
+    }
+
+    .home-title {
+        font-size: 1.3rem;
+    }
+
+    .home-section {
+        margin-top: 2.5rem;
+    }
 }

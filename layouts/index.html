@@ -1,31 +1,95 @@
 {{ define "main" }}
-  {{- if site.Params.profileMode.enabled }}
-    {{- partial "index_profile.html" . }}
-  {{- end }}
+  {{- $bg := site.Params.homeBackground | default dict -}}
+  {{- $home := site.Params.home | default dict -}}
+  {{- $recentCount := $home.recentCount | default 5 -}}
 
+  {{- /* ---------- 背景层 ---------- */ -}}
+  {{- $bgStyle := "" -}}
+  {{- if $bg.enable -}}
+    {{- $overlay := $bg.overlay | default 0.9 -}}
+    {{- $bgStyle = printf "--home-bg-overlay: %v%%; --home-bg-blur: %vpx;" (mul $overlay 100) ($bg.blur | default 0) -}}
+    {{- with $bg.image -}}
+      {{- $src := . -}}
+      {{- if not (findRE "^https?://" $src) -}}{{- $src = $src | relURL -}}{{- end -}}
+      {{- $bgStyle = printf "--home-bg-image: url('%s'); %s" $src $bgStyle -}}
+    {{- end -}}
+  {{- end -}}
 
+  {{- /* ---------- 头像地址 ---------- */ -}}
+  {{- $avatar := "" -}}
+  {{- $avatarAlt := site.Title -}}
+  {{- with site.Params.profileMode -}}
+    {{- with .imageUrl -}}
+      {{- $avatar = . -}}
+      {{- if not (findRE "^https?://" $avatar) -}}{{- $avatar = $avatar | relURL -}}{{- end -}}
+    {{- end -}}
+    {{- with .imageTitle -}}{{- $avatarAlt = . -}}{{- end -}}
+  {{- end -}}
 
-  <section class="home-categories">
-    <header class="page-header">
-      <h2>分类文章</h2>
-    </header>
-
-    {{- range $term, $pages := site.Taxonomies.categories }}
-      <section class="home-category">
-        <h3>
-          <a href="{{ printf "/categories/%s/" ($term | urlize) | relURL }}">{{ $term }}</a>
-        </h3>
-        {{- range $pages }}
-          <article class="post-entry">
-            <header class="entry-header"><h4>{{ .Title }}</h4></header>
-            {{- if not (.Param "hideSummary") }}
-              <div class="entry-content"><p>{{ .Summary | plainify | htmlUnescape }}{{ if .Truncated }}...{{ end }}</p></div>
-            {{- end }}
-            <footer class="entry-footer">{{ partial "post_meta.html" . }}</footer>
-            <a class="entry-link" aria-label="{{ .Title | plainify }}" href="{{ .RelPermalink }}"></a>
-          </article>
-        {{- end }}
-      </section>
+  <div class="home-page">
+    {{- if $bg.enable }}
+      <div class="home-bg" aria-hidden="true"{{ with $bgStyle }} style="{{ . | safeCSS }}"{{ end }}></div>
     {{- end }}
-  </section>
+
+    {{- /* ---------- 个人简介 ---------- */ -}}
+    {{- with site.Params.profileMode -}}
+      {{- if .enabled }}
+      <header class="home-hero">
+        {{- with $avatar }}
+          <img class="home-avatar" src="{{ . }}" alt="{{ $avatarAlt }}" width="112" height="112" loading="eager" decoding="async">
+        {{- end }}
+        <h1 class="home-title">{{ .title | default site.Title }}</h1>
+        {{- with .subtitle }}
+          <p class="home-subtitle">{{ . }}</p>
+        {{- end }}
+        {{- with site.Params.socialIcons }}
+          {{- partial "social_icons.html" (dict "align" "center") }}
+        {{- end }}
+        {{- with .buttons }}
+          <nav class="home-actions">
+            {{- range . }}
+              {{- $url := trim .url " " -}}
+              {{- $external := findRE "^https?://" $url -}}
+              <a href="{{ if $external }}{{ $url }}{{ else }}{{ $url | relURL }}{{ end }}"{{ if $external }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ .name }}</a>
+            {{- end }}
+          </nav>
+        {{- end }}
+      </header>
+      {{- end }}
+    {{- end -}}
+
+    {{- /* ---------- 最近更新 ---------- */ -}}
+    {{- if gt $recentCount 0 }}
+      {{- with first $recentCount (where site.RegularPages "Section" "posts") }}
+      <section class="home-section">
+        <h2 class="home-section-title">最近更新</h2>
+        <ul class="home-list">
+          {{- range . }}
+            <li>
+              <a href="{{ .RelPermalink }}"><span class="home-list-title">{{ .Title }}</span></a>
+              <time class="home-list-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+            </li>
+          {{- end }}
+        </ul>
+        <a class="home-more" href="{{ "posts/" | relURL }}">全部文章 →</a>
+      </section>
+      {{- end }}
+    {{- end -}}
+
+    {{- /* ---------- 分类 ---------- */ -}}
+    {{- if $home.showCategories }}
+      {{- with site.Taxonomies.categories }}
+      <section class="home-section">
+        <h2 class="home-section-title">分类</h2>
+        <div class="home-chips">
+          {{- range $term, $pages := . }}
+            <a class="home-chip" href="{{ printf "/categories/%s/" ($term | urlize) | relURL }}">
+              {{- $term -}}<span class="home-chip-count">{{ len $pages }}</span>
+            </a>
+          {{- end }}
+        </div>
+      </section>
+      {{- end }}
+    {{- end }}
+  </div>
 {{ end }}

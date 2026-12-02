@@ -19,20 +19,39 @@ url = "/tags/"
 weight = 20
 
 [params]
-  defaultTheme = "auto"
+  defaultTheme = "dark"
   ShowReadingTime = true
   ShowBreadCrumbs = true
   ShowPostNavLinks = true
   ShowCodeCopyButtons = true
   ShowWordCount = true
 
+  # ── 主页背景 ──────────────────────────────────────────────────────────
+  # image 留空   → 使用内置的柔和渐变（纯极简，不依赖任何图片）
+  # image 填路径 → 使用 static/ 下的图片作为背景
+  #   例如 "images/bg.jpg" 会用到 static/images/bg.jpg
+  #   也可以直接写 "images/321.jpg" 立刻看看效果
+  [params.homeBackground]
+    enable  = true
+    image   = "images/bg.jpg"
+    overlay = 0.6  # 遮罩浓度 0~1：数值越大背景越淡、文字越好读
+    blur    = 0      # 背景模糊（px），例如 4 会有柔焦效果
+
+  # ── 主页列表 ──────────────────────────────────────────────────────────
+  [params.home]
+    recentCount    = 20     # 最近更新显示几条，0 = 不显示
+    showCategories = true  # 是否在主页显示分类标签
+
+  # ── 头像 / 标题 ───────────────────────────────────────────────────────
+  # imageUrl 是相对于 static/ 的路径。图片实际在 static/images/321.jpg，
+  # 所以这里必须写 "images/321.jpg"；写 "321.jpg" 会指向不存在的根路径。
   [params.profileMode]
-    enabled = true
-    subtitle = "some things may seem far away ，but if you strive for them， thy will come closer and closer"
-    imageUrl = "321.jpg"
+    enabled    = true
+    title      = "鑫垅笔记"
+    subtitle   = "some things may seem far away ，but if you strive for them， thy will come closer and closer"
+    imageUrl   = "images/321.jpg"
+    imageTitle = "鑫垅笔记"
     buttons = [
       { name = "文章", url = "posts/" },
       { name = "归档", url = "archives/" }
     ]
-
-
