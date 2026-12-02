@@ -30,11 +30,12 @@ weight = 20
   # ── 主页背景 ──────────────────────────────────────────────────────────
   # image 留空   → 使用内置的柔和渐变（纯极简，不依赖任何图片）
   # image 填路径 → 使用 static/ 下的图片作为背景
-  #   例如 "images/bg.jpg" 会用到 static/images/bg.jpg
-  #   也可以直接写 "images/321.jpg" 立刻看看效果
+  #   例如 "images/封面.jpg" 会用到 static/images/封面.jpg
   [params.homeBackground]
     enable  = false
-    image   = "images/bg.jpg"
+    # 原背景图 images/bg.jpg（4.4MB）已删除——主页现在用视频背景。
+    # 想换回图片：把图放进 static/images/，这里写路径、enable 改 true 即可。
+    image   = ""
     overlay = 0.6  # 遮罩浓度 0~1：数值越大背景越淡、文字越好读
     blur    = 0      # 背景模糊（px），例如 4 会有柔焦效果
 
@@ -49,6 +50,7 @@ weight = 20
     volume   = 0.6      # 点开声音后的音量 0~1
     controls = true     # 右下角「播放/暂停 + 声音」两个小按钮
     mobile   = true     # 手机端也播放；false = 手机只显示海报，不下载视频
+    clickToPause = false # true = 点视频画面本身也能暂停/播放（可能误触，默认关）
 
   # ── 主页进度条 + 关键词雪 ─────────────────────────────────────────────
   # 两个进度条的内容在 data/progress.toml 里填

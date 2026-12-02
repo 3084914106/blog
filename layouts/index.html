@@ -47,7 +47,8 @@
   <div class="home-video__amb" aria-hidden="true"{{ with $videoPoster }} style="--hv-poster: url('{{ . }}')"{{ end }}></div>
   <div class="home-video{{ if $video.loop }} home-video--loop{{ end }}"
        aria-hidden="true"
-       data-mobile="{{ cond (ne $video.mobile false) "1" "0" }}">
+       data-mobile="{{ cond (ne $video.mobile false) "1" "0" }}"
+       data-click="{{ cond $video.clickToPause "1" "0" }}">
     <video id="homeVideo"
            class="home-video__el"
            playsinline muted preload="auto"
@@ -87,7 +88,7 @@
       {{- if .enabled }}
       <header class="home-hero">
         {{- with $avatar }}
-          <img class="home-avatar" src="{{ . }}" alt="{{ $avatarAlt }}" width="112" height="112" loading="eager" decoding="async">
+          <img class="home-avatar" src="{{ . }}" alt="{{ $avatarAlt }}" width="112" height="112" loading="eager" decoding="async" fetchpriority="high">
         {{- end }}
         <h1 class="home-title">{{ .title | default site.Title }}</h1>
         {{- with .subtitle }}

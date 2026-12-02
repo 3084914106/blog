@@ -642,12 +642,13 @@
     height: 34px;
     padding: 0;
     color: #e2e9f1;
-    background: rgba(16, 18, 22, 0.72);
+    /* 这里原本有 backdrop-filter: blur(8px)。按钮压在视频上时，
+       每一帧都要重新抓一次背景再模糊，手机上直接把帧率打到 24fps。
+       换成不透明底色，肉眼几乎看不出差别，但开销归零。 */
+    background: rgba(14, 16, 20, 0.82);
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 50%;
     cursor: pointer;
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
     transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 

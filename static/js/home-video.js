@@ -91,6 +91,22 @@
   if (v.readyState >= 2) boot();
   else v.addEventListener('loadeddata', boot, { once: true });
 
+  // 可选：点视频画面本身也能暂停/播放（默认关闭，避免误触）
+  if (wrap && wrap.getAttribute('data-click') === '1') {
+    wrap.style.pointerEvents = 'auto';
+    wrap.style.cursor = 'pointer';
+    wrap.addEventListener('click', function () {
+      if (v.paused || v.ended) {
+        store.set('hvPaused', '0');
+        start(!userMuted);
+      } else {
+        store.set('hvPaused', '1');
+        stop();
+      }
+      sync();
+    });
+  }
+
   if (ctrl) {
     btnPlay.addEventListener('click', function () {
       if (v.paused || v.ended) {
