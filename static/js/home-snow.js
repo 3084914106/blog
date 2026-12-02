@@ -26,6 +26,11 @@
   var canvas = document.createElement('canvas');
   canvas.id = 'snow-fx';
   canvas.setAttribute('aria-hidden', 'true');
+  // 关键定位写成内联样式：即使自定义样式表没加载/被旧缓存顶掉，
+  // 雪层也只会铺满视口，不会掉到文档末尾去
+  canvas.style.cssText =
+    'position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;' +
+    'pointer-events:none;z-index:40;display:block';
   document.body.appendChild(canvas);
 
   var ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });

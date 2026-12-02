@@ -1,1 +1,7 @@
-<link rel="stylesheet" href="{{ "css/custom.css" | relURL }}">
+{{- /* 自定义样式。
+       用 resources + fingerprint 生成带内容哈希的文件名：每次改动样式，URL 都会变，
+       手机浏览器就不可能拿着旧缓存把进度条、雪层这些新样式挡掉。 */ -}}
+{{- with resources.Get "css/custom.css" }}
+  {{- $css := . | minify | fingerprint "sha256" }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}">
+{{- end }}
